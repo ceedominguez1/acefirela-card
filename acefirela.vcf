@@ -1,0 +1,20 @@
+BEGIN:VCARD
+VERSION:3.0
+N:;Ace Fire LA;;;
+FN:Ace Fire LA
+ORG:Ace Fire LA
+TITLE:Fire Sprinklers • Alarms • Inspections
+TEL;TYPE=CELL,VOICE:+1 818-739-9849
+EMAIL;TYPE=INTERNET:support@acefirela.com
+URL:https://www.acefirela.com/
+ADR;TYPE=WORK:;;15758 Vintage Street;North Hills;CA;91343;US
+NOTE:For service and inspections, visit https://www.acefirela.com/
+item1.URL:https://www.instagram.com/acefirela/
+item1.X-ABLabel:Instagram
+item2.URL:https://www.facebook.com/p/Ace-Fire-La-61573465288017/
+item2.X-ABLabel:Facebook
+item3.URL:https://www.youtube.com/channel/UCF46nepAtY0duDfRU-4fkjQ
+item3.X-ABLabel:YouTube
+item4.URL:https://www.linkedin.com/in/ace-fire-la-abb964393/
+item4.X-ABLabel:LinkedIn
+END:VCARD
