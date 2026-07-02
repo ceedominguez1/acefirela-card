@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ACE Fire LA — Quote Follow-Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">ACE</span>
+    <span class="brand-sub">Quote Follow-Up</span>
+  </div>
+
+  <div class="topbar-controls">
+    <input id="searchInput" class="search" type="text" placeholder="Search name, quote #, phone…" />
+    <button id="signInBtn" class="btn btn-primary">Sign in with Google</button>
+    <button id="signOutBtn" class="btn btn-ghost hidden">Sign out</button>
+    <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+    <button id="refreshBtn" class="icon-btn" title="Refresh" aria-label="Refresh">⟳</button>
+  </div>
+</header>
+
+<div id="statusBar" class="status-bar hidden"></div>
+
+<main id="app" class="hidden">
+  <div class="toolbar">
+    <div class="filter-group" id="channelFilters">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="pending">Due now</button>
+      <button class="chip" data-filter="sent">Sent</button>
+      <button class="chip" data-filter="cancelled">Cancelled</button>
+    </div>
+    <div class="sort-group">
+      <label for="sortSelect">Sort</label>
+      <select id="sortSelect">
+        <option value="days-asc">Days to expiration ↑</option>
+        <option value="days-desc">Days to expiration ↓</option>
+        <option value="name">Name A–Z</option>
+        <option value="quote">Quote #</option>
+      </select>
+    </div>
+    <div class="count-label"><span id="rowCount">0</span> quotes</div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="quoteTable">
+      <thead>
+        <tr>
+          <th class="col-heat"></th>
+          <th>Quote</th>
+          <th>Client</th>
+          <th>Job</th>
+          <th>Exp date</th>
+          <th class="num">Days</th>
+          <th class="num">Amount</th>
+          <th>Text</th>
+          <th>Email</th>
+          <th>Call</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div id="emptyState" class="empty-state hidden">No quotes match your filters.</div>
+</main>
+
+<div id="signedOutState" class="signed-out-state">
+  <p>Sign in with Google to load the ACE Fire LA quote sheet.</p>
+</div>
+
+<!-- Row detail / edit drawer -->
+<div id="drawerOverlay" class="overlay hidden"></div>
+<aside id="drawer" class="drawer hidden">
+  <div class="drawer-header">
+    <h2 id="drawerTitle">Quote</h2>
+    <button id="drawerClose" class="icon-btn" aria-label="Close">✕</button>
+  </div>
+  <div id="drawerBody" class="drawer-body"></div>
+</aside>
+
+<!-- Settings modal -->
+<div id="settingsOverlay" class="overlay hidden"></div>
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-header">
+    <h2>Settings</h2>
+    <button id="settingsClose" class="icon-btn" aria-label="Close">✕</button>
+  </div>
+  <div class="modal-body">
+    <label>Google OAuth Client ID
+      <input id="cfgClientId" type="text" placeholder="xxxx.apps.googleusercontent.com" />
+    </label>
+    <label>Spreadsheet ID
+      <input id="cfgSpreadsheetId" type="text" placeholder="1MxU4WRuLojqFEBclaEJZTKODDOBArcywN9YR3EECW9w" />
+    </label>
+    <label>Sheet (tab) name
+      <input id="cfgSheetName" type="text" placeholder="Quotes" />
+    </label>
+    <div class="threshold-row">
+      <label>Text due within (days)
+        <input id="cfgTextThreshold" type="number" min="0" />
+      </label>
+      <label>Email due within (days)
+        <input id="cfgEmailThreshold" type="number" min="0" />
+      </label>
+      <label>Call due within (days)
+        <input id="cfgCallThreshold" type="number" min="0" />
+      </label>
+    </div>
+    <p class="hint">These thresholds only control the "Due now" highlighting in this dashboard — they don't change your n8n automation. Keep them in sync manually.</p>
+    <button id="settingsSave" class="btn btn-primary">Save settings</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
