@@ -198,13 +198,50 @@ async function loadQuotes() {
     allRows = values
       .map((r, i) => rowFromValues(r, i + 2))
       .filter(r => r.quoteNum !== '');
+    if (allRows.length === 0) {
+      await diagnoseEmptyLoad();
+      return;
+    }
     document.getElementById('statusBar').classList.add('hidden');
     renderTable();
   } catch (err) {
     console.error(err);
     const msg = (err && err.error && err.error.message) || 'Could not load the sheet. Check your Spreadsheet ID, sheet name, and that the signed-in account has access.';
     showStatus(msg, true);
+    diagnoseEmptyLoad().catch(() => {});
   }
+}
+
+// When a load produces no rows, fetch the spreadsheet's real title and tab
+// names so the mismatch (wrong file, wrong tab) is visible on screen. If the
+// configured tab differs from a real tab only by case/whitespace, fix the
+// config and reload automatically.
+async function diagnoseEmptyLoad() {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.spreadsheetId}?fields=properties.title,sheets(properties(title))`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!res.ok) return;
+  const meta = await res.json();
+  const title = (meta.properties && meta.properties.title) || '(unknown)';
+  const tabs = (meta.sheets || []).map(s => s.properties.title);
+
+  const nearMiss = tabs.find(t =>
+    t !== CONFIG.sheetName &&
+    t.trim().toLowerCase() === CONFIG.sheetName.trim().toLowerCase()
+  );
+  if (nearMiss) {
+    CONFIG.sheetName = nearMiss;
+    saveConfig(CONFIG);
+    showStatus(`Tab name corrected to "${nearMiss}" — reloading…`, false);
+    loadQuotes();
+    return;
+  }
+
+  renderTable();
+  showStatus(
+    `No quote rows found in tab "${CONFIG.sheetName}". Connected to spreadsheet "${title}" — its tabs are: ${tabs.join(', ')}. ` +
+    'If that is the wrong file or tab, fix the Spreadsheet ID or tab name in Settings.',
+    true
+  );
 }
 
 function rowFromValues(r, rowIndex) {
